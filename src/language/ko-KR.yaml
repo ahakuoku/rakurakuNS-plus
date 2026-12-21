@@ -188,6 +188,8 @@ strings:
   log_update_completed_exit_app: "업데이트가 완료되었습니다. 서버를 다시 시작하지 않고 NS+를 손쉽게 종료합니다."
   log_application_updated: "본체를 업데이트했습니다."
   log_pakset_updated: "Pakset을 업데이트했습니다."
+  update_pak_target_ambiguous: 업데이트할 Pakset을 식별할 수 없습니다. 서버 폴더 바로 아래에 ground.Outside.pak(대소문자 구분)이 있는 폴더가 정확히 하나 있어야 합니다.
+  update_pak_paths_overlap: "Pakset의 원본과 대상 폴더가 겹칩니다. 업데이트 원본을 별도 위치로 옮기십시오."
   log_nettool_detected: "nettool 인식에 성공했습니다."
   log_supported_os_confirmed: "작동 가능 OS임을 확인했습니다."
   log_configuration_validated: "설정에 올바른 값이 입력되었는지 확인했습니다."

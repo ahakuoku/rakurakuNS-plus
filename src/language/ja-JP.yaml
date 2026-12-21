@@ -188,6 +188,8 @@ strings:
   log_update_completed_exit_app: 更新が完了しました。サーバーを再起動せず、らくらくNS+を終了します。
   log_application_updated: 本体を更新しました。
   log_pakset_updated: Paksetを更新しました。
+  update_pak_target_ambiguous: 更新先のPaksetを特定できません。サーバーフォルダ直下で、ground.Outside.pak（大文字・小文字を区別）を含むフォルダを一つだけにしてください。
+  update_pak_paths_overlap: 更新元と更新先のPaksetフォルダが重複しています。更新元を別の場所に配置してください。
   log_nettool_detected: nettoolの認識に成功しました。
   log_supported_os_confirmed: 動作可能OSであることを確認しました。
   log_configuration_validated: 設定に正常な値が入力されていることを確認しました。

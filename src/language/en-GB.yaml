@@ -191,6 +191,8 @@ strings:
   log_update_completed_exit_app: Update completed. Exiting without restarting the server.
   log_application_updated: Simutrans application updated.
   log_pakset_updated: Pakset updated.
+  update_pak_target_ambiguous: Cannot identify the Pakset to update. Exactly one immediate subfolder of the server folder must contain ground.Outside.pak (case-sensitive).
+  update_pak_paths_overlap: The source and destination Pakset folders overlap. Move the update source to a separate location.
   log_nettool_detected: nettool detected successfully.
   log_supported_os_confirmed: A supported operating system was confirmed.
   log_configuration_validated: Configuration values are valid.

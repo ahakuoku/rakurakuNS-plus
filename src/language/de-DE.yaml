@@ -191,6 +191,8 @@ strings:
   log_update_completed_exit_app: Aktualisierung abgeschlossen. Beenden ohne Neustart des Servers.
   log_application_updated: Simutrans-Anwendung aktualisiert.
   log_pakset_updated: Paket aktualisiert.
+  update_pak_target_ambiguous: Das zu aktualisierende Pakset ist nicht eindeutig. Genau ein direkter Unterordner des Serverordners muss ground.Outside.pak enthalten (Groß-/Kleinschreibung beachten).
+  update_pak_paths_overlap: Quell- und Zielordner des Paksets überschneiden sich. Verschieben Sie die Quelle an einen separaten Ort.
   log_nettool_detected: Nettool wurde erfolgreich erkannt.
   log_supported_os_confirmed: Ein unterstütztes Betriebssystem wurde bestätigt.
   log_configuration_validated: Konfigurationswerte sind gültig.

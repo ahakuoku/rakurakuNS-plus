@@ -3235,7 +3235,10 @@ def execute_scheduled_update(item, start_at_scheduled_time=False):
         else:
             notice_wait_seconds = 30
         server_stop(3, item['backup'], notice_wait_seconds=notice_wait_seconds)
-        time.sleep(2)
+        # The shutdown request returns before Simutrans finishes saving/exiting.
+        # Windows cannot overwrite the executable until the process exits.
+        while get_pid(config.server_name, use_cache=False) is not None:
+            time.sleep(1)
         replace_update_files(item['body'], item['pak'])
         if item.get('restart_server', 1):
             # 監視ループに通常起動を依頼する
@@ -3248,15 +3251,43 @@ def execute_scheduled_update(item, start_at_scheduled_time=False):
             app.master.after(0, app.master.destroy)
     except Exception as e:
         print_gui_log(t('log_scheduled_update_failed', error=e))
-        start_code = 2
+        # Files may have been partly replaced; require manual recovery.
+        start_code = 6
+        app.after(0, app.set_manual_restart_mode)
+
+def get_update_pak_target():
+    """Find exactly one Pakset immediately below the server folder."""
+    candidates = []
+    with os.scandir(server_folder_path) as folders:
+        for folder in folders:
+            if not folder.is_dir():
+                continue
+            # Compare actual directory-entry names: isfile alone ignores case
+            # on Windows and could accept ground.outside.pak.
+            with os.scandir(folder.path) as files:
+                if any(entry.name == 'ground.Outside.pak' and entry.is_file() for entry in files):
+                    candidates.append(folder.path)
+    if len(candidates) != 1:
+        raise ValueError(t('update_pak_target_ambiguous'))
+    return candidates[0]
+
 
 def replace_update_files(body_source, pak_source):
+    # Validate Pak paths before changing either update target.
+    if pak_source:
+        if not os.path.isfile(os.path.join(pak_source, 'ground.Outside.pak')):
+            raise ValueError(t('update_pakset_required'))
+        target = get_update_pak_target()
+        source_path = os.path.normcase(os.path.realpath(pak_source))
+        target_path = os.path.normcase(os.path.realpath(target))
+        # Nested sources can be deleted during copying, or copied recursively.
+        if (source_path == target_path or source_path.startswith(target_path + os.sep)
+                or target_path.startswith(source_path + os.sep)):
+            raise ValueError(t('update_pak_paths_overlap'))
     if body_source:
         shutil.copy2(body_source, server_path)
         print_gui_log(t('log_application_updated'))
     if pak_source:
-        target = os.path.join(server_folder_path, 'pakset')
-        os.makedirs(target, exist_ok=True)
         for name in os.listdir(pak_source):
             src = os.path.join(pak_source, name)
             dst = os.path.join(target, name)

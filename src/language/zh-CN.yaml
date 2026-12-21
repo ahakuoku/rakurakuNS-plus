@@ -191,6 +191,8 @@ strings:
   log_update_completed_exit_app: 更新完成。退出而不重新启动服务器。
   log_application_updated: Simutrans 应用程序已更新。
   log_pakset_updated: 包集已更新。
+  update_pak_target_ambiguous: 无法确定要更新的Pakset。服务器文件夹的直接子文件夹中，必须恰好有一个包含ground.Outside.pak（区分大小写）。
+  update_pak_paths_overlap: Pakset的源文件夹和目标文件夹重叠。请将更新源移至其他位置。
   log_nettool_detected: nettool 检测成功。
   log_supported_os_confirmed: 已确认支持的操作系统。
   log_configuration_validated: 配置值有效。

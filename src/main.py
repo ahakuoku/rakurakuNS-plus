@@ -1950,17 +1950,24 @@ class update_schedule_window(tk.Frame):
 
     def update_now(self):
         global scheduled_updates
-        with scheduled_updates_lock:
-            if scheduled_updates is None:
-                messagebox.showinfo(t('confirm'), t('no_update_schedule'), parent=self.master)
-                return
-            item = scheduled_updates
-            scheduled_updates = None
-        if not messagebox.askyesno(t('confirm'), t('confirm_update_now'), parent=self.master):
-            with scheduled_updates_lock:
-                scheduled_updates = item
+        update_data = self.validate_update_inputs()
+        if update_data is None:
             return
-        persist_runtime_state()
+        if not messagebox.askyesno(t('confirm'), t('confirm_update_now'), parent=self.master):
+            return
+
+        body, pak = update_data
+        item = {
+            'body': body,
+            'pak': pak,
+            'backup': self.backup_var.get(),
+            'restart_server': self.restart_server_var.get(),
+        }
+        with scheduled_updates_lock:
+            had_reservation = scheduled_updates is not None
+            scheduled_updates = None
+        if had_reservation:
+            persist_runtime_state()
         threading.Thread(target=execute_scheduled_update, args=(item,), daemon=True).start()
         self.close_window()
 

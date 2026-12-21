@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import shutil
 import tempfile
+import threading
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock
@@ -45,6 +46,11 @@ class ScheduledUpdateTests(unittest.TestCase):
             'start_code': 1,
         }
         exec(compile(functions, str(MAIN), 'exec'), self.env)
+        window = next(node for node in tree.body if isinstance(node, ast.ClassDef)
+                      and node.name == 'update_schedule_window')
+        methods = ast.Module(body=[node for node in window.body if isinstance(node, ast.FunctionDef)
+                                   and node.name in {'update_now', 'validate_update_inputs'}], type_ignores=[])
+        exec(compile(methods, str(MAIN), 'exec'), self.env)
 
     def make_pak(self, folder, content=b'old pak'):
         folder.mkdir(parents=True)
@@ -60,6 +66,46 @@ class ScheduledUpdateTests(unittest.TestCase):
     def item(self, **kwargs):
         return dict(when=datetime.datetime.now(), body=str(self.new_body),
                     pak=None, backup=1, restart_server=1, **kwargs)
+
+    def test_gui_can_update_without_reservation_or_valid_schedule_time(self):
+        self.check_gui_update(None)
+
+    def test_gui_uses_current_selection_and_cancels_unrelated_reservation(self):
+        self.check_gui_update(self.item(), consumes=True)
+
+    def test_gui_consumes_matching_reservation_only_after_confirmation(self):
+        reservation = dict(self.item(), body=None, pak=str(self.source))
+        self.check_gui_update(reservation, confirm=False)
+        self.check_gui_update(reservation, consumes=True)
+
+    def check_gui_update(self, reservation, confirm=True, consumes=False):
+        thread = Mock()
+        persist = Mock()
+        showinfo = Mock()
+        self.env.update(
+            threading=SimpleNamespace(Thread=thread), scheduled_updates=reservation,
+            scheduled_updates_lock=threading.Lock(), persist_runtime_state=persist,
+            messagebox=SimpleNamespace(askyesno=Mock(return_value=confirm), showinfo=showinfo),
+        )
+        window = SimpleNamespace(
+            master=object(), body_var=Mock(**{'get.return_value': 0}),
+            pak_var=Mock(**{'get.return_value': 1}), pak_path=Mock(**{'get.return_value': str(self.source)}),
+            backup_var=Mock(**{'get.return_value': 0}), restart_server_var=Mock(**{'get.return_value': 0}),
+            close_window=Mock(),
+        )
+        window.validate_update_inputs = lambda: self.env['validate_update_inputs'](window)
+        self.env['update_now'](window)
+        showinfo.assert_not_called()
+        self.assertIs(self.env['scheduled_updates'], None if consumes else reservation)
+        self.assertEqual(persist.call_count, int(consumes))
+        if confirm:
+            item = {'body': None, 'pak': str(self.source), 'backup': 0, 'restart_server': 0}
+            thread.assert_called_once_with(target=self.env['execute_scheduled_update'], args=(item,), daemon=True)
+            thread.return_value.start.assert_called_once()
+            window.close_window.assert_called_once()
+        else:
+            thread.assert_not_called()
+            window.close_window.assert_not_called()
 
     def test_updates_real_pak_folder_and_executable(self):
         target = self.server / 'pak128.japan'
